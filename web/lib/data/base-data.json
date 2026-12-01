@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "fetched_at": "2026-11-24T14:10:47.476Z",
+  "fetched_at": "2026-12-01T21:52:53.509Z",
   "source": "https://lightsout-api.onrender.com/api",
   "calendar": {
     "season": 2026,
@@ -265,8 +265,8 @@
         "country": "Qatar",
         "race_date": "2026-11-29",
         "race_time": "16:00:00Z",
-        "is_next": true,
-        "is_completed": false,
+        "is_next": false,
+        "is_completed": true,
         "has_sprint": false
       },
       {
@@ -277,7 +277,7 @@
         "country": "UAE",
         "race_date": "2026-12-06",
         "race_time": "13:00:00Z",
-        "is_next": false,
+        "is_next": true,
         "is_completed": false,
         "has_sprint": false
       }
@@ -289,39 +289,39 @@
       "driver_code": "ANT",
       "driver_name": "Andrea Kimi Antonelli",
       "team": "Mercedes",
-      "points": 402,
-      "wins": 9
+      "points": 427,
+      "wins": 10
     },
     {
       "position": 2,
       "driver_code": "VER",
       "driver_name": "Max Verstappen",
       "team": "Red Bull",
-      "points": 304,
+      "points": 316,
       "wins": 4
     },
     {
       "position": 3,
-      "driver_code": "HAM",
-      "driver_name": "Lewis Hamilton",
-      "team": "Ferrari",
-      "points": 267,
-      "wins": 1
-    },
-    {
-      "position": 4,
       "driver_code": "RUS",
       "driver_name": "George Russell",
       "team": "Mercedes",
-      "points": 264,
+      "points": 282,
       "wins": 3
+    },
+    {
+      "position": 4,
+      "driver_code": "HAM",
+      "driver_name": "Lewis Hamilton",
+      "team": "Ferrari",
+      "points": 275,
+      "wins": 1
     },
     {
       "position": 5,
       "driver_code": "NOR",
       "driver_name": "Lando Norris",
       "team": "McLaren",
-      "points": 264,
+      "points": 274,
       "wins": 3
     },
     {
@@ -329,7 +329,7 @@
       "driver_code": "LEC",
       "driver_name": "Charles Leclerc",
       "team": "Ferrari",
-      "points": 250,
+      "points": 256,
       "wins": 1
     },
     {
@@ -337,7 +337,7 @@
       "driver_code": "PIA",
       "driver_name": "Oscar Piastri",
       "team": "McLaren",
-      "points": 167,
+      "points": 182,
       "wins": 0
     },
     {
@@ -345,7 +345,7 @@
       "driver_code": "HAD",
       "driver_name": "Isack Hadjar",
       "team": "Red Bull",
-      "points": 122,
+      "points": 126,
       "wins": 0
     },
     {
@@ -353,7 +353,7 @@
       "driver_code": "LAW",
       "driver_name": "Liam Lawson",
       "team": "RB F1 Team",
-      "points": 89,
+      "points": 91,
       "wins": 0
     },
     {
@@ -393,7 +393,7 @@
       "driver_code": "BOR",
       "driver_name": "Gabriel Bortoleto",
       "team": "Audi",
-      "points": 14,
+      "points": 15,
       "wins": 0
     },
     {
@@ -489,31 +489,31 @@
     {
       "position": 1,
       "team": "Mercedes",
-      "points": 666,
-      "wins": 12
+      "points": 709,
+      "wins": 13
     },
     {
       "position": 2,
       "team": "Ferrari",
-      "points": 517,
+      "points": 531,
       "wins": 2
     },
     {
       "position": 3,
       "team": "Red Bull",
-      "points": 440,
+      "points": 456,
       "wins": 4
     },
     {
       "position": 4,
       "team": "McLaren",
-      "points": 431,
+      "points": 456,
       "wins": 3
     },
     {
       "position": 5,
       "team": "RB F1 Team",
-      "points": 114,
+      "points": 116,
       "wins": 0
     },
     {
@@ -531,7 +531,7 @@
     {
       "position": 8,
       "team": "Audi",
-      "points": 28,
+      "points": 29,
       "wins": 0
     },
     {
