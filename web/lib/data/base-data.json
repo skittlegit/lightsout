@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "fetched_at": "2026-12-01T21:52:53.509Z",
+  "fetched_at": "2026-12-08T14:49:46.906Z",
   "source": "https://lightsout-api.onrender.com/api",
   "calendar": {
     "season": 2026,
@@ -277,8 +277,8 @@
         "country": "UAE",
         "race_date": "2026-12-06",
         "race_time": "13:00:00Z",
-        "is_next": true,
-        "is_completed": false,
+        "is_next": false,
+        "is_completed": true,
         "has_sprint": false
       }
     ]
@@ -289,7 +289,7 @@
       "driver_code": "ANT",
       "driver_name": "Andrea Kimi Antonelli",
       "team": "Mercedes",
-      "points": 427,
+      "points": 442,
       "wins": 10
     },
     {
@@ -297,39 +297,39 @@
       "driver_code": "VER",
       "driver_name": "Max Verstappen",
       "team": "Red Bull",
-      "points": 316,
-      "wins": 4
+      "points": 341,
+      "wins": 5
     },
     {
       "position": 3,
       "driver_code": "RUS",
       "driver_name": "George Russell",
       "team": "Mercedes",
-      "points": 282,
+      "points": 294,
       "wins": 3
     },
     {
       "position": 4,
-      "driver_code": "HAM",
-      "driver_name": "Lewis Hamilton",
-      "team": "Ferrari",
-      "points": 275,
-      "wins": 1
-    },
-    {
-      "position": 5,
       "driver_code": "NOR",
       "driver_name": "Lando Norris",
       "team": "McLaren",
-      "points": 274,
+      "points": 284,
       "wins": 3
+    },
+    {
+      "position": 5,
+      "driver_code": "HAM",
+      "driver_name": "Lewis Hamilton",
+      "team": "Ferrari",
+      "points": 283,
+      "wins": 1
     },
     {
       "position": 6,
       "driver_code": "LEC",
       "driver_name": "Charles Leclerc",
       "team": "Ferrari",
-      "points": 256,
+      "points": 262,
       "wins": 1
     },
     {
@@ -337,7 +337,7 @@
       "driver_code": "PIA",
       "driver_name": "Oscar Piastri",
       "team": "McLaren",
-      "points": 182,
+      "points": 200,
       "wins": 0
     },
     {
@@ -345,7 +345,7 @@
       "driver_code": "HAD",
       "driver_name": "Isack Hadjar",
       "team": "Red Bull",
-      "points": 126,
+      "points": 130,
       "wins": 0
     },
     {
@@ -361,7 +361,7 @@
       "driver_code": "GAS",
       "driver_name": "Pierre Gasly",
       "team": "Alpine F1 Team",
-      "points": 52,
+      "points": 54,
       "wins": 0
     },
     {
@@ -385,7 +385,7 @@
       "driver_code": "BEA",
       "driver_name": "Oliver Bearman",
       "team": "Haas F1 Team",
-      "points": 23,
+      "points": 24,
       "wins": 0
     },
     {
@@ -489,25 +489,25 @@
     {
       "position": 1,
       "team": "Mercedes",
-      "points": 709,
+      "points": 736,
       "wins": 13
     },
     {
       "position": 2,
       "team": "Ferrari",
-      "points": 531,
+      "points": 545,
       "wins": 2
     },
     {
       "position": 3,
       "team": "Red Bull",
-      "points": 456,
-      "wins": 4
+      "points": 485,
+      "wins": 5
     },
     {
       "position": 4,
       "team": "McLaren",
-      "points": 456,
+      "points": 484,
       "wins": 3
     },
     {
@@ -519,13 +519,13 @@
     {
       "position": 6,
       "team": "Alpine F1 Team",
-      "points": 87,
+      "points": 89,
       "wins": 0
     },
     {
       "position": 7,
       "team": "Haas F1 Team",
-      "points": 31,
+      "points": 32,
       "wins": 0
     },
     {
