@@ -55,7 +55,7 @@ export function weatherOutlook(rain: number): string {
 
 export function ForecastPanel({ data }: { data: PredictionResponse }) {
   const mode = activeMode(data);
-  if (!mode) return <EmptyState message={data.message ?? null} />;
+  if (!mode) return <EmptyState data={data} />;
 
   const ranked = byWinChance(mode);
   const order = [...mode.drivers].sort((a, b) => a.expected_position - b.expected_position);
@@ -258,7 +258,7 @@ function WeatherCard({ weather }: { weather: RaceWeather }) {
 
 export function ForecastSpotlight({ data }: { data: PredictionResponse }) {
   const mode = activeMode(data);
-  if (!mode) return <EmptyState message={data.message ?? null} />;
+  if (!mode) return <EmptyState data={data} />;
   const favourites = byWinChance(mode).slice(0, 3);
   const scale = favourites[0]?.win_probability || 1;
   const pole = mode.predicted_pole;
@@ -303,12 +303,20 @@ function SpotlightStat({ label, value }: { label: string; value: React.ReactNode
   );
 }
 
-function EmptyState({ message }: { message: string | null }) {
+function EmptyState({ data }: { data: PredictionResponse }) {
+  if (data.round === 0) {
+    return (
+      <div className="card p-7 md:p-10">
+        <h3 className="font-display text-xl">Nothing to forecast right now</h3>
+        <p className="mt-2 text-sm text-muted max-w-xl">{data.message}</p>
+      </div>
+    );
+  }
   return (
     <div className="card p-7 md:p-10">
       <h3 className="font-display text-xl">Forecast temporarily unavailable</h3>
       <p className="mt-2 text-sm text-muted max-w-xl">
-        {message ?? "Please check back shortly."} Forecasts refresh as new race and qualifying data arrives.
+        {data.message ?? "Please check back shortly."} Forecasts refresh as new race and qualifying data arrives.
       </p>
     </div>
   );

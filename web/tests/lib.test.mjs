@@ -50,3 +50,13 @@ test("points progression sums race + sprint and carries totals through missed ro
   assert.deepEqual(series.find((s) => s.code === "AAA").points, [25, 33]);
   assert.equal(podiumsByRound(races).get(2)[0].Driver.code, "BBB");
 });
+
+test("title line covers the running season, the last round and a finished season", async () => {
+  const { isSeasonOver, titleLine } = await import("../lib/season.ts");
+  const drivers = [{ driver_name: "A", points: 26 }, { driver_name: "B", points: 25 }];
+  const races = (...done) => done.map((is_completed) => ({ is_completed }));
+  assert.equal(titleLine(drivers, races(true, false, false)), "A leads B by 1 point with 2 rounds to go.");
+  assert.equal(titleLine(drivers, races(true, false)), "A leads B by 1 point with 1 round to go.");
+  assert.equal(titleLine(drivers, races(true, true)), "A won the title by 1 point from B.");
+  assert.equal(isSeasonOver([]), false);
+});

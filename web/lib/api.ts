@@ -7,7 +7,9 @@ import type {
 } from "./types";
 import { calendarForToday, fallbackCalendar, fallbackConstructors, fallbackDrivers } from "./base-data";
 import { getSeasonCalendar, getSeasonDriverStandings, getSeasonConstructorStandings } from "./jolpica";
+import { isSeasonOver } from "./season";
 import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 
 /**
  * Server-side data layer for LightsOut.
@@ -73,6 +75,20 @@ export async function getCalendar(): Promise<CalendarResponse> {
 }
 
 export async function getNextPrediction(): Promise<PredictionResponse> {
+  // Always per request, including when the season is over and the backend is
+  // skipped, so a page never flips between static and dynamic after a build.
+  await connection();
+  const { races } = await getCalendar();
+  const next = pickNextRace(races);
+  if (!next) {
+    return {
+      season: Number(SEASON), round: 0, race_name: "No upcoming race", circuit: "", race_date: "",
+      pre_quali: null, post_quali: null, status: "model_unavailable",
+      message: isSeasonOver(races)
+        ? `The ${SEASON} season is finished. Forecasts return with the next season's calendar.`
+        : `The ${SEASON} calendar hasn't been published yet.`,
+    };
+  }
   // /predictions/next is the slow endpoint (current-season form fetches + Monte
   // Carlo); a cold compute runs ~8s and a woken free-tier instance far longer.
   // Give it a generous timeout so the real forecast renders instead of falling
@@ -82,13 +98,11 @@ export async function getNextPrediction(): Promise<PredictionResponse> {
   // A second Vercel cache can retain an old model through a backend deploy.
   const prediction = await tryGet<PredictionResponse>("/predictions/next", 0, 25000);
   if (prediction) return prediction;
-  const next = pickNextRace((await getCalendar()).races);
   return {
-    season: Number(SEASON), round: next?.round ?? 0,
-    race_name: next?.race_name ?? "No upcoming race",
-    circuit: next?.circuit ?? "", race_date: next?.race_date ?? "",
+    season: Number(SEASON), round: next.round, race_name: next.race_name,
+    circuit: next.circuit, race_date: next.race_date,
     pre_quali: null, post_quali: null, status: "model_unavailable",
-    message: next ? "Forecast temporarily unavailable. Please try again shortly." : "No upcoming race in this season.",
+    message: "Forecast temporarily unavailable. Please try again shortly.",
   };
 }
 

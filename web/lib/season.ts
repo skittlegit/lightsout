@@ -4,6 +4,23 @@
  */
 
 import type { JolpicaRace, JolpicaRaceResult } from "./jolpica";
+import type { DriverStanding, Race } from "./types";
+
+/** True once every round on a published calendar has been run. */
+export function isSeasonOver(races: Race[]): boolean {
+  return races.length > 0 && races.every((r) => r.is_completed);
+}
+
+/** One-line summary of the title fight, or null without two drivers. */
+export function titleLine(drivers: DriverStanding[], races: Race[]): string | null {
+  const [first, second] = drivers;
+  if (!first || !second) return null;
+  const gap = first.points - second.points;
+  const points = `${gap} ${gap === 1 ? "point" : "points"}`;
+  if (isSeasonOver(races)) return `${first.driver_name} won the title by ${points} from ${second.driver_name}.`;
+  const left = races.filter((r) => !r.is_completed).length;
+  return `${first.driver_name} leads ${second.driver_name} by ${points} with ${left} ${left === 1 ? "round" : "rounds"} to go.`;
+}
 
 export interface ProgressionSeries {
   code: string;

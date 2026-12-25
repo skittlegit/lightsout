@@ -19,6 +19,11 @@ import type { Race } from "@/lib/types";
 
 export const revalidate = 600;
 
+/** Build nothing up front; cache each page the first time it is opened. */
+export function generateStaticParams() {
+  return [];
+}
+
 interface Params {
   slug: string;
 }

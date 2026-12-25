@@ -25,7 +25,7 @@ export default async function ForecastPage() {
         <div className="container-max">
           <div className="panel-carbon overflow-hidden p-6 sm:p-8 md:p-10">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="chip chip-red">Round {data.round} forecast</span>
+              <span className="chip chip-red">{data.round > 0 ? `Round ${data.round} forecast` : "Between seasons"}</span>
               {mode && <BannerChip>{data.post_quali ? "Updated after qualifying" : "Before qualifying"}</BannerChip>}
               {mode && <BannerChip>Model {mode.model_version}</BannerChip>}
             </div>
@@ -40,7 +40,7 @@ export default async function ForecastPage() {
                 </Link>
               )}
             </div>
-            <dl className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5 border-t border-rule pt-6">
+            {data.round > 0 && <dl className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5 border-t border-rule pt-6">
               <BannerStat
                 label="Lights out (your time)"
                 value={
@@ -58,7 +58,7 @@ export default async function ForecastPage() {
                 label="Updated"
                 value={<span className="text-[clamp(1rem,1.6vw,1.15rem)]">{mode ? relativeTimeUpper(mode.generated_at).toLowerCase() : "—"}</span>}
               />
-            </dl>
+            </dl>}
           </div>
         </div>
       </section>

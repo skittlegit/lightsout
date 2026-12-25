@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Hero from "./components/Hero";
+import ChampionHero from "./components/ChampionHero";
 import DriverCard from "./components/DriverCard";
 import ConstructorsTable from "./components/ConstructorsTable";
 import { ForecastSpotlight } from "./components/Forecast";
@@ -18,7 +19,7 @@ import {
 } from "@/lib/api";
 import { getCircuit, getDrivers, getRaceResults, getSeasonResults, getSeasonSprints } from "@/lib/jolpica";
 import { raceRecap } from "@/lib/recap";
-import { pointsProgression } from "@/lib/season";
+import { isSeasonOver, pointsProgression, titleLine } from "@/lib/season";
 import { formatRaceDate } from "@/lib/format";
 
 // Allow the forecast's server render up to 60s: the backend's /predictions/next
@@ -44,11 +45,9 @@ export default function Home() {
         </Suspense>
       </Section>
 
-      <Section>
-        <Suspense fallback={<ColumnSkeleton rows={4} />}>
-          <ForecastSection />
-        </Suspense>
-      </Section>
+      <Suspense fallback={<Section><ColumnSkeleton rows={4} /></Section>}>
+        <ForecastSection />
+      </Suspense>
 
       <Section>
         <Suspense fallback={<ColumnSkeleton rows={4} />}>
@@ -86,7 +85,11 @@ function Section({ children }: { children: React.ReactNode }) {
 async function HeroSection() {
   const cal = await getCalendar();
   const next = pickNextRace(cal.races);
-  if (!next) return null;
+  if (!next) {
+    if (!isSeasonOver(cal.races)) return null;
+    const [drivers, teams] = await Promise.all([getDriverStandings(), getConstructorStandings()]);
+    return drivers.length > 1 ? <ChampionHero season={cal.season} rounds={cal.races.length} drivers={drivers} teams={teams} /> : null;
+  }
   const previous = pickLastCompleted(cal.races);
   const following = cal.races.find((r) => r.round > next.round) ?? null;
   const [circuit, prevResults] = await Promise.all([
@@ -115,21 +118,17 @@ async function LeadersSection() {
   ]);
   const done = cal.races.filter((r) => r.is_completed).length;
   const byCode = new Map(profiles.filter((p) => p.code).map((p) => [p.code!.toUpperCase(), p]));
-  const leader = drivers[0];
-  const second = drivers[1];
+  const over = isSeasonOver(cal.races);
+  const line = titleLine(drivers, cal.races);
 
   return (
     <>
       <SectionTitle
-        kicker={`After round ${done} of ${cal.races.length}`}
-        title="Championship leaders"
+        kicker={over ? `Final after ${done} rounds` : `After round ${done} of ${cal.races.length}`}
+        title={over ? "Final standings" : "Championship leaders"}
         action={{ href: "/standings", label: "Full standings" }}
       />
-      {leader && second && (
-        <p className="mt-2 text-muted">
-          {leader.driver_name} leads by {leader.points - second.points} points with {cal.races.length - done} rounds to go.
-        </p>
-      )}
+      {line && <p className="mt-2 text-muted">{line}</p>}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1.3fr_1fr_1fr_1.15fr] gap-4">
         {drivers.slice(0, 3).map((d, i) => (
           <DriverCard key={d.driver_code} standing={d} profile={byCode.get(d.driver_code)} size={i === 0 ? "lg" : "md"} />
@@ -142,8 +141,9 @@ async function LeadersSection() {
 
 async function ForecastSection() {
   const data = await getNextPrediction();
+  if (data.round === 0) return null;
   return (
-    <>
+    <Section>
       <SectionTitle
         kicker={`Forecast · Round ${data.round}`}
         title={`Who wins the ${data.race_name}?`}
@@ -152,7 +152,7 @@ async function ForecastSection() {
       <div className="mt-6">
         <ForecastSpotlight data={data} />
       </div>
-    </>
+    </Section>
   );
 }
 
@@ -179,12 +179,12 @@ async function LastRaceSection() {
 }
 
 async function SeasonSection() {
-  const [results, sprints] = await Promise.all([getSeasonResults(), getSeasonSprints()]);
+  const [cal, results, sprints] = await Promise.all([getCalendar(), getSeasonResults(), getSeasonSprints()]);
   if (!results) return null;
   return (
     <>
       <SectionTitle
-        kicker="Season so far"
+        kicker={isSeasonOver(cal.races) ? "Season review" : "Season so far"}
         title="The title race"
         action={{ href: "/standings", label: "Standings" }}
       />

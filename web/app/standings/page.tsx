@@ -6,7 +6,7 @@ import ProgressionChart from "@/app/components/ProgressionChart";
 import DriverName from "@/app/components/DriverName";
 import { getCalendar, getConstructorStandings, getDriverStandings } from "@/lib/api";
 import { getSeasonResults, getSeasonSprints } from "@/lib/jolpica";
-import { pointsProgression } from "@/lib/season";
+import { isSeasonOver, pointsProgression, titleLine } from "@/lib/season";
 import { teamColor, teamShort } from "@/lib/format";
 import { teamSlug } from "@/lib/slug";
 
@@ -34,12 +34,10 @@ export default async function StandingsPage() {
   return (
     <main className="flex-1 w-full">
       <PageHeader
-        kicker={`${cal.season} season · after round ${done} of ${cal.races.length}`}
+        kicker={`${cal.season} season · ${isSeasonOver(cal.races) ? `final after ${done} rounds` : `after round ${done} of ${cal.races.length}`}`}
         title="Championship standings"
         description={
-          drivers[0] && drivers[1]
-            ? `${drivers[0].driver_name} leads ${drivers[1].driver_name} by ${drivers[0].points - drivers[1].points} points with ${cal.races.length - done} rounds to go.`
-            : undefined
+          titleLine(drivers, cal.races) ?? undefined
         }
       />
 
