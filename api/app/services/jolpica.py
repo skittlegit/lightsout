@@ -6,6 +6,8 @@ Wraps standings, schedule, and qualifying endpoints. All public methods raise
 """
 from __future__ import annotations
 
+import asyncio
+import time
 from datetime import date
 from typing import Any
 
@@ -16,6 +18,12 @@ from app.config import get_settings
 
 
 _TIMEOUT = httpx.Timeout(15.0, connect=5.0)
+# Jolpica requires a custom user agent and may refuse library defaults.
+_HEADERS = {"Accept": "application/json", "User-Agent": "f1-season-hub/1.0"}
+# Jolpica allows 4 requests a second. One forecast needs about a dozen, so
+# space them out, and wait and retry when it still answers 429.
+_MIN_INTERVAL = 0.27
+_MAX_ATTEMPTS = 4
 
 # Raw schedule rows per season. The is_next / is_completed flags depend on
 # today's date, so they are recomputed on every call rather than cached.
@@ -25,11 +33,27 @@ _schedule_cache: TTLCache[int, list[dict]] = TTLCache(maxsize=8, ttl=60 * 60)
 class JolpicaClient:
     def __init__(self, base_url: str | None = None) -> None:
         self.base_url = (base_url or get_settings().jolpica_base_url).rstrip("/")
+        self._next_slot = 0.0
+
+    async def _wait_for_slot(self) -> None:
+        now = time.monotonic()
+        slot = max(now, self._next_slot)
+        self._next_slot = slot + _MIN_INTERVAL
+        await asyncio.sleep(slot - now)
 
     async def _get_json(self, path: str) -> dict[str, Any]:
         url = f"{self.base_url}/{path.lstrip('/')}"
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
-            r = await client.get(url, headers={"Accept": "application/json"})
+            for attempt in range(1, _MAX_ATTEMPTS + 1):
+                await self._wait_for_slot()
+                r = await client.get(url, headers=_HEADERS)
+                if r.status_code != 429 or attempt == _MAX_ATTEMPTS:
+                    break
+                retry_after = r.headers.get("retry-after", "")
+                wait = float(retry_after) if retry_after.isdigit() else float(attempt)
+                if wait > 5:  # hourly limit reached, waiting won't help
+                    break
+                await asyncio.sleep(wait)
             r.raise_for_status()
             return r.json()
 

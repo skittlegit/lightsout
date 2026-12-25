@@ -3,6 +3,7 @@ import unittest
 from datetime import date
 from unittest.mock import AsyncMock, patch
 
+import httpx
 import numpy as np
 from fastapi.testclient import TestClient
 
@@ -18,6 +19,41 @@ def _schedule_payload(dates):
          "Circuit": {"circuitName": "C", "Location": {"country": "X"}}}
         for i, d in enumerate(dates)
     ]}}}
+
+
+class JolpicaRequestTests(unittest.TestCase):
+    def _run(self, replies):
+        seen, sleeps = [], []
+
+        def handler(request):
+            seen.append(request)
+            status, headers = replies[len(seen) - 1]
+            return httpx.Response(status, headers=headers, json={"ok": True})
+
+        async def fake_sleep(seconds):
+            sleeps.append(seconds)
+
+        real_client = httpx.AsyncClient
+        with patch.object(jolpica_module.httpx, "AsyncClient",
+                          lambda **kw: real_client(transport=httpx.MockTransport(handler), **kw)), \
+                patch.object(jolpica_module.asyncio, "sleep", fake_sleep):
+            client = jolpica_module.JolpicaClient("https://example.test")
+            try:
+                result = asyncio.run(client._get_json("x.json"))
+            except httpx.HTTPStatusError as e:
+                result = e.response.status_code
+        return result, seen, sleeps
+
+    def test_throttled_request_waits_as_asked_and_retries(self):
+        result, seen, sleeps = self._run([(429, {"Retry-After": "2"}), (200, {})])
+        self.assertEqual(result, {"ok": True})
+        self.assertIn(2.0, sleeps)
+        self.assertEqual(seen[0].headers["user-agent"], "f1-season-hub/1.0")
+
+    def test_long_throttle_fails_without_waiting(self):
+        result, seen, sleeps = self._run([(429, {"Retry-After": "600"})])
+        self.assertEqual((result, len(seen)), (429, 1))
+        self.assertNotIn(600.0, sleeps)
 
 
 class ScheduleTests(unittest.TestCase):

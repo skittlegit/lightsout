@@ -8,6 +8,8 @@
  */
 
 const JOLPICA_BASE = "https://api.jolpi.ca/ergast/f1";
+// Jolpica requires a custom user agent and rejects Node's default one with 403.
+const USER_AGENT = "f1-season-hub/1.0";
 const SEASON = process.env.NEXT_PUBLIC_SEASON ?? "2026";
 
 import type { CalendarResponse, ConstructorStanding, DriverStanding } from "./types";
@@ -98,11 +100,24 @@ interface RaceTable {
 
 async function jget<T>(path: string, revalidate: number): Promise<T | null> {
   try {
-    const res = await fetch(`${JOLPICA_BASE}${path}`, {
-      next: { revalidate },
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return null;
+    const load = () =>
+      fetch(`${JOLPICA_BASE}${path}`, {
+        headers: { "User-Agent": USER_AGENT },
+        next: { revalidate },
+        signal: AbortSignal.timeout(10_000),
+      });
+    let res = await load();
+    // Burst limit is 4 requests a second: wait as asked, then try again.
+    for (let attempt = 1; res.status === 429 && attempt <= 3; attempt++) {
+      const wait = Number(res.headers.get("retry-after")) || attempt;
+      if (wait > 5) break; // hourly limit reached, waiting won't help
+      await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+      res = await load();
+    }
+    if (!res.ok) {
+      console.warn(`Jolpica ${path} returned HTTP ${res.status}`);
+      return null;
+    }
     const data = (await res.json()) as MRData<T>;
     return data.MRData;
   } catch {
@@ -233,30 +248,25 @@ export async function getCircuit(
   return data?.CircuitTable.Circuits[0] ?? null;
 }
 
-/* ---------------- Driver-scoped helpers ---------------- */
+/* ---------------- Driver / constructor results ---------------- */
 
-export async function getDriverResults(
-  driverId: string,
-  season = SEASON
+/** Season results narrowed to matching cars, one shared download for every page. */
+async function resultsWhere(
+  match: (r: JolpicaRaceResult) => boolean,
+  season: string,
 ): Promise<JolpicaRace[]> {
-  const data = await jget<{ RaceTable: RaceTable }>(
-    `/${season}/drivers/${driverId}/results.json?limit=50`,
-    3_600
-  );
-  return data?.RaceTable.Races ?? [];
+  const races = (await getSeasonResults(season)) ?? [];
+  return races
+    .map((race) => ({ ...race, Results: race.Results?.filter(match) ?? [] }))
+    .filter((race) => race.Results.length > 0);
 }
 
-/* ---------------- Constructor-scoped helpers ---------------- */
+export async function getDriverResults(driverId: string, season = SEASON): Promise<JolpicaRace[]> {
+  return resultsWhere((r) => r.Driver.driverId === driverId, season);
+}
 
-export async function getConstructorResults(
-  constructorId: string,
-  season = SEASON
-): Promise<JolpicaRace[]> {
-  const data = await jget<{ RaceTable: RaceTable }>(
-    `/${season}/constructors/${constructorId}/results.json?limit=100`,
-    3_600
-  );
-  return data?.RaceTable.Races ?? [];
+export async function getConstructorResults(constructorId: string, season = SEASON): Promise<JolpicaRace[]> {
+  return resultsWhere((r) => r.Constructor.constructorId === constructorId, season);
 }
 
 export async function getConstructorDrivers(
